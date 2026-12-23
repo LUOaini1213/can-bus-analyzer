@@ -242,3 +242,17 @@ def test_standby_first_on_bus_is_the_output_phase():
     log = decode_log(r.log)
     t_standby = next(t for t, a, b, _ in r.transitions if a == S.OFF and b == S.STANDBY)
     assert t_standby < log.pre[0][0] and log.pre[0][1] == S.STANDBY
+
+
+def test_ccrb_12m_collision_causes():
+    """The README headline names a different cause for each CCRb 12 m collision:
+    -2 m/s2: braking is released twice before contact because ego stopped closing;
+    -6 m/s2: once requested, braking is held until contact (no early release)."""
+    def braking_exits_before_contact(sid):
+        r = run(MATRIX[sid])
+        assert r.truth.contact_t is not None
+        return [t for t, a, b, _ in r.transitions
+                if a in (S.PARTIAL_BRAKE, S.FULL_BRAKE) and b not in (S.PARTIAL_BRAKE, S.FULL_BRAKE)
+                and t < r.truth.contact_t]
+    assert len(braking_exits_before_contact("CCRb-12m-2")) == 2
+    assert braking_exits_before_contact("CCRb-12m-6") == []

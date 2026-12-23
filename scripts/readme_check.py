@@ -126,8 +126,9 @@ def block_headline() -> str:
         "opendbc Toyota DBC; plus a CAN log analyzer (fault injection, cycle-time and latency checks, ASC/BLF round-trip).",
         f"- **Found:** {F['n_cases']} generated test cases, {F['n_pass']} PASS / {F['n_fail']} FAIL ({fails}). "
         f"Both CCRb 12 m cases collide (true relative impact {b2['v_rel_impact_true_kph']:.1f} / "
-        f"{b6['v_rel_impact_true_kph']:.1f} km/h) because the brake is released once ego stops closing on a "
-        f"still-decelerating target. FCW (TTC {c['ttc_fcw_s']} s) and partial brake (TTC {c['ttc_pb_s']} s) are "
+        f"{b6['v_rel_impact_true_kph']:.1f} km/h): at −2 m/s² the brake is released, twice, when ego stops closing on a "
+        f"still-decelerating target; at −6 m/s² TTC falls so fast (FCW to brake request only "
+        f"{b6['fcw_to_brake_ms']:.0f} ms) that braking held until contact is not enough. FCW (TTC {c['ttc_fcw_s']} s) and partial brake (TTC {c['ttc_pb_s']} s) are "
         f"{lo:.0f}–{hi:.0f} ms apart in CCRs/CCRm, shorter than the 1.2 s driver reaction Euro NCAP assumes in "
         f"FCW tests. Fail-silent aborts braking in FLT-02 (true impact {f2['v_impact_true_kph']:.1f} km/h from "
         f"{f2['v0_kph']:.0f} km/h).",
@@ -136,8 +137,9 @@ def block_headline() -> str:
         "score or conformance claimed.",
         "- **做了什么：** 自己设计的 AEB 功能（六状态表驱动状态机、输入监控、fail-silent 降级）与玩具车辆模型在 "
         "python-can 虚拟总线上闭环运行，报文用 opendbc Toyota DBC 编解码；另有总线日志分析器（故障注入、周期与时延检查、ASC/BLF 回读）。",
-        f"- **结果：** 生成 {F['n_cases']} 条测试用例，{F['n_pass']} 条通过、{F['n_fail']} 条不通过。CCRb 12 m 两例相撞"
-        f"（\"不再接近就释放\"对持续减速的目标偏早）；FCW 与部分制动只隔 {lo:.0f}–{hi:.0f} ms，短于 Euro NCAP "
+        f"- **结果：** 生成 {F['n_cases']} 条测试用例，{F['n_pass']} 条通过、{F['n_fail']} 条不通过。CCRb 12 m 两例相撞："
+        f"−2 m/s² 例是\"不再接近就释放\"对持续减速的目标偏早，−6 m/s² 例是 TTC 下降太快（FCW 到制动请求只有 "
+        f"{b6['fcw_to_brake_ms']:.0f} ms，制动一直保持到碰撞仍不够）；FCW 与部分制动只隔 {lo:.0f}–{hi:.0f} ms，短于 Euro NCAP "
         f"FCW 测试假定的 1.2 s 驾驶员反应时间；FLT-02 雷达丢失后 fail-silent 中止制动，真值 "
         f"{f2['v_impact_true_kph']:.1f} km/h 相撞。",
         "- **局限：** 一维点质量模型、理想雷达、只做 100 % 重叠；进程内虚拟总线（无仲裁、位定时、错误帧）；"

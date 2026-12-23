@@ -4,14 +4,14 @@
 
 <!-- BEGIN:headline -->
 - **Built:** a project-defined AEB function (6-state table-driven state machine, input supervision, fail-silent FAULT) in closed loop with a toy plant on a python-can virtual bus, frames encoded with the opendbc Toyota DBC; plus a CAN log analyzer (fault injection, cycle-time and latency checks, ASC/BLF round-trip).
-- **Found:** 41 generated test cases, 38 PASS / 3 FAIL (CCRb-12m-2 REQ-03; CCRb-12m-6 REQ-03; DRV-01 REQ-06). Both CCRb 12 m cases collide (true relative impact 1.3 / 21.0 km/h) because the brake is released once ego stops closing on a still-decelerating target. FCW (TTC 2.6 s) and partial brake (TTC 1.6 s) are 957–1021 ms apart in CCRs/CCRm, shorter than the 1.2 s driver reaction Euro NCAP assumes in FCW tests. Fail-silent aborts braking in FLT-02 (true impact 56.5 km/h from 60 km/h).
+- **Found:** 41 generated test cases, 38 PASS / 3 FAIL (CCRb-12m-2 REQ-03; CCRb-12m-6 REQ-03; DRV-01 REQ-06). Both CCRb 12 m cases collide (true relative impact 1.3 / 21.0 km/h): at −2 m/s² the brake is released, twice, when ego stops closing on a still-decelerating target; at −6 m/s² TTC falls so fast (FCW to brake request only 267 ms) that braking held until contact is not enough. FCW (TTC 2.6 s) and partial brake (TTC 1.6 s) are 957–1021 ms apart in CCRs/CCRm, shorter than the 1.2 s driver reaction Euro NCAP assumes in FCW tests. Fail-silent aborts braking in FLT-02 (true impact 56.5 km/h from 60 km/h).
 - **Limits:** toy 1-D point-mass plant, ideal radar, 100 % overlap only; in-process virtual bus (no arbitration, bit timing or error frames); no real ECU, files never opened in Vector tools; no Euro NCAP score or conformance claimed.
 - **做了什么：** 自己设计的 AEB 功能（六状态表驱动状态机、输入监控、fail-silent 降级）与玩具车辆模型在 python-can 虚拟总线上闭环运行，报文用 opendbc Toyota DBC 编解码；另有总线日志分析器（故障注入、周期与时延检查、ASC/BLF 回读）。
-- **结果：** 生成 41 条测试用例，38 条通过、3 条不通过。CCRb 12 m 两例相撞（"不再接近就释放"对持续减速的目标偏早）；FCW 与部分制动只隔 957–1021 ms，短于 Euro NCAP FCW 测试假定的 1.2 s 驾驶员反应时间；FLT-02 雷达丢失后 fail-silent 中止制动，真值 56.5 km/h 相撞。
+- **结果：** 生成 41 条测试用例，38 条通过、3 条不通过。CCRb 12 m 两例相撞：−2 m/s² 例是"不再接近就释放"对持续减速的目标偏早，−6 m/s² 例是 TTC 下降太快（FCW 到制动请求只有 267 ms，制动一直保持到碰撞仍不够）；FCW 与部分制动只隔 957–1021 ms，短于 Euro NCAP FCW 测试假定的 1.2 s 驾驶员反应时间；FLT-02 雷达丢失后 fail-silent 中止制动，真值 56.5 km/h 相撞。
 - **局限：** 一维点质量模型、理想雷达、只做 100 % 重叠；进程内虚拟总线（无仲裁、位定时、错误帧）；没接真实 ECU，也没在 Vector 工具里打开过；不声称 Euro NCAP 评分或符合性。
 <!-- END:headline -->
 
-Numbers above are rendered from [results/function/summary.json](results/function/summary.json) by `scripts/readme_check.py` and checked in CI. Longer English summary: [English summary](#english-summary). 上面的数字由脚本从 results/ 生成并在 CI 中校验；以下为中文详述。
+Result numbers above are rendered from [results/function/summary.json](results/function/summary.json) by `scripts/readme_check.py` and checked in CI. Longer English summary: [English summary](#english-summary). 上面的结果数字由脚本从 results/ 生成并在 CI 中校验；以下为中文详述。
 
 两部分，都跑在 python-can 的进程内虚拟总线上，报文用真实量产车 DBC（commaai/opendbc 的 Toyota 定义）编解码：
 
